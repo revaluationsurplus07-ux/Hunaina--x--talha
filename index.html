@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-t="sky"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talha is the Friend of Hunaina</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:linear-gradient(170deg,#8fd3ff,#cbb8ff 55%,#ffd6e8);--card:#ffffffd9;--ink:#27275c;--accent:#e83e8c;--tile:#ffffffb8}
+[data-t=sunset]{--bg:linear-gradient(170deg,#3b1c6b,#c2417a 55%,#ffb26b);--card:#fff6ecee;--ink:#4a1d3f;--accent:#d9480f}
+[data-t=night]{--bg:linear-gradient(170deg,#04142b,#0b3b4f 60%,#135e5a);--card:#0d2238e6;--ink:#e6fbff;--accent:#5eead4;--tile:#ffffff14}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--bg) fixed;color:var(--ink);font:500 15px/1.6 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+canvas{position:fixed;inset:0;pointer-events:none}
+header,main,nav,footer,#bar{position:relative;width:min(100%,520px)}
+header{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button,select{font:800 .82rem Nunito,sans-serif;border:0;border-radius:30px;padding:10px 13px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],#next{background:var(--accent);color:#fff}
+[data-t=night] #next,[data-t=night] [aria-pressed=true]{color:#04142b}
+#bar{height:6px;border-radius:9px;background:#fff6;overflow:hidden}#bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+main{height:min(640px,72vh);perspective:1400px}
+article{height:100%;overflow:auto;background:var(--card);border-radius:12px 34px 34px 12px;border-left:14px solid var(--accent);box-shadow:0 24px 50px #1a0b3a55;padding:28px 20px;text-align:center;backdrop-filter:blur(14px)}
+.turn{animation:turn .55s ease-out;transform-origin:left}.back{animation-name:back}
+@keyframes turn{from{transform:rotateY(-70deg);opacity:0}}@keyframes back{from{transform:rotateY(35deg);opacity:0}}
+.art{font-size:4rem;line-height:1.3}h2{font:800 2.1rem/1.1 Fraunces,serif;margin:6px 0 12px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+li{background:var(--tile);border-radius:16px;padding:11px;font-size:.8rem;line-height:1.4}li b{display:block;font-size:.9rem}
+blockquote{margin-top:16px;font:600 1.15rem/1.5 Fraunces,serif;color:var(--accent)}
+.photos{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.photos label{width:31%;aspect-ratio:3/4;background:#fff center/cover;border:6px solid #fff;border-bottom-width:24px;box-shadow:0 8px 18px #0003;display:grid;place-items:center;color:#775;font-size:.75rem;cursor:pointer;transform:rotate(-6deg)}
+.photos label:nth-child(2){transform:rotate(4deg)}.photos input{position:absolute;opacity:0;width:1px}.photos label:focus-within{outline:3px solid var(--accent)}
+nav{display:flex;gap:8px}nav button{flex:1;padding:14px}nav select{flex:1.2;min-width:0}
+button:disabled{opacity:.4}
+footer{text-align:center;font-size:.8rem;background:var(--card);border-radius:14px;padding:6px}
+@media(prefers-reduced-motion:reduce){.turn{animation:none}}
+</style></head><body>
+<canvas id="fx"></canvas>
+<header>
+<button id="theme">🎨 Theme</button><button id="music" aria-pressed="false">🎵 Music</button><button id="auto" aria-pressed="false">▶ Autoplay</button><button id="full">⛶ Full screen</button><button id="share">🔗 Share</button>
+</header>
+<div id="bar"><i></i></div>
+<main><article id="page" aria-live="polite"></article></main>
+<nav><button id="prev">Previous</button><select id="toc" aria-label="Jump to page"></select><button id="next">Next</button></nav>
+<footer>Created by <strong>Asad ur Rahman</strong></footer>
+<script>
+// [emoji, title, text, tiles "icon Title|detail", quote, photos]
+const P=[
+['💗','Talha is the Friend of Hunaina','A little interactive book filled with friendship vibes, colourful pages, tiny surprises and happy energy.',[],'Swipe to begin 🦋🌷✨'],
+['💝','Welcome to the bestie book','Every page has its own little world. Explore the colours, enjoy the animations and celebrate the cheerful idea of friendship.',[],'“A good friend makes an ordinary day feel special.”'],
+['🌈','A rainbow of vibes','Friendship comes in many shades: fun, kindness, trust, laughter and unforgettable memories.',['🌸 Kindness|Little thoughtful things','😂 Fun|Laugh until it hurts','🤝 Trust|Being there for each other','✨ Good energy|Making moments brighter']],
+['🫶','Bestie things','The little things that make a friendship feel warm, comfortable and full of life.',['🤣 Random laughter|Jokes that never get old','💬 Endless talks|One topic turns into a hundred','🌟 Cheering on|Celebrating every little win','💗 Memories|Moments worth remembering']],
+['🌺','A garden of smiles','A little garden where every emoji brings a different mood.',['🌷|Bloom','🦋|Flutter','🍓|Sweet','🐻|Cosy','🎀|Cute','🌙|Dreamy'],'Every emoji has its own little vibe!'],
+['🌸','Little things look lovely','A colourful moodboard for photos, favourite moments and fun screenshots. Tap a frame to add yours.',[],'',1],
+['📸','Moments to keep','Every friendship has small moments that become special with time.',['☀️ Happy days|Simple moments full of smiles','🎉 Celebrations|Every achievement deserves a cheer','🌧️ Tough days|A little support can mean a lot','🌠 Surprises|The best stories are often unplanned']],
+['🎧','Set the mood','A soundtrack for this friendship book: cheerful beats and songs that make you smile.',['🎶 Happy mood|Bright and upbeat','🌙 Chill mood|Soft and peaceful','💃 Crazy mood|Dance break!','🌻 Sunny mood|Pure good vibes']],
+['🌻','More smiles ahead','May the days ahead bring new adventures, exciting opportunities, laughter, confidence and plenty of reasons to smile.',[],'Keep growing. Keep glowing. Keep being wonderfully you. ✨'],
+['🤍','Always choose kindness','Real friendship is not about being perfect. It is about respect, honesty, understanding, laughter and appreciating one another.',['💬 Speak with respect|Kind words matter','🫂 Show up|Be present when it counts','🌱 Grow together|Encourage good things']],
+['💫','One last little sparkle','A friendship story is made from many chapters. Some are hilarious, some are quiet, and some become memories you talk about for years.',[],'Every chapter deserves its own little sparkle.'],
+['💻','Friendship.exe is running','A digital archive of the laughs, playlists and messages that make this friendship feel legendary.',['📜 Friendship logs|Inside jokes and good days','🎵 Playlist|Late-night vibes','🎙️ Voice notes|Messages worth replaying','☁️ Memory cloud|Saved, never outdated'],'“Some people make your world feel a little less ordinary.”'],
+['🎫','A friendship worth keeping','VIP pass No. 001: Hunaina & Talha, the good-vibes collective, forever access.',[],'',1],
+['🪄','Behind the magic','A tiny interactive storybook built for a phone.',['🧊 3D pages|Perspective and depth','🎨 Three themes|Sky, sunset, night','📱 Mobile first|Swipe and tap','🔖 Bookmark|Reopens where you left off']],
+['💐','And the story keeps going…','Friendship is not a story that has to end here. There will always be new conversations, new laughs and new memories waiting to happen.',[],'The end? Not really. Thanks for turning every page. 💗🦋✨']];
+const $=id=>document.getElementById(id),photos={};
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+let i=Math.min(P.length-1,+store('page')||0),timer,audio,beat,themes=['sky','sunset','night'];
+function show(n,dir){
+i=Math.max(0,Math.min(P.length-1,n));store('page',i);
+const [e,h,t,tiles,q,ph]=P[i],el=$('page');
+el.innerHTML=`<div class="art">${e}</div><h2>${h}</h2><p>${t}</p>${tiles.length?'<ul>'+tiles.map(x=>{const [a,b]=x.split('|');return`<li><b>${a}</b>${b}</li>`}).join('')+'</ul>':''}${q?`<blockquote>${q}</blockquote>`:''}${ph?'<div class="photos">'+[0,1,2].map(k=>`<label data-k="${i}-${k}">＋ Photo<input type="file" accept="image/*"></label>`).join('')+'</div>':''}`;
+el.querySelectorAll('.photos label').forEach(l=>{const set=u=>{l.style.backgroundImage=`url(${u})`;l.firstChild.textContent=''};if(photos[l.dataset.k])set(photos[l.dataset.k]);l.querySelector('input').onchange=ev=>{const f=ev.target.files[0];if(f)set(photos[l.dataset.k]=URL.createObjectURL(f))}});
+el.className='';void el.offsetWidth;el.className=dir<0?'turn back':'turn';el.scrollTop=0;
+$('bar').firstChild.style.width=i/(P.length-1)*100+'%';$('toc').value=i;$('prev').disabled=!i;$('next').textContent=i==P.length-1?'Start again':'Next';
+if(i==P.length-1)burst(innerWidth/2,innerHeight/2,60);
+}
+P.forEach((p,k)=>$('toc').add(new Option(`${k+1}. ${p[1]}`,k)));
+const go=d=>show(d>0&&i==P.length-1?0:i+d,d);
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('toc').onchange=e=>show(+e.target.value,1);
+onkeydown=e=>{if(e.target.tagName=='SELECT')return;if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
+let sx,sy;$('page').ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};
+$('page').ontouchend=e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y))go(x<0?1:-1)};
+const setTheme=t=>{document.documentElement.dataset.t=t;store('theme',t)};setTheme(store('theme')||'sky');
+$('theme').onclick=()=>setTheme(themes[(themes.indexOf(document.documentElement.dataset.t)+1)%3]);
+$('auto').onclick=e=>{if(timer){clearInterval(timer);timer=0}else timer=setInterval(()=>go(1),6000);e.target.setAttribute('aria-pressed',!!timer)};
+$('music').onclick=e=>{
+if(beat){clearInterval(beat);beat=0}else{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let n=0;const notes=[261.6,329.6,392,523.3,440,392,329.6,293.7];
+beat=setInterval(()=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=notes[n++%8];g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.2)},450)}
+e.target.setAttribute('aria-pressed',!!beat)};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+$('share').onclick=async e=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);e.target.textContent='Link copied'}}catch(err){}};
+const c=$('fx'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let bits=[];
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();onresize=size;
+const bit=(px,py,vx,vy,life)=>bits.push({px,py,vx,vy,life,s:12+Math.random()*16,e:['🌸','✨','💗','🦋','🫧'][Math.random()*5|0]});
+function burst(px,py,n){if(!calm)while(n--)bit(px,py,Math.random()*8-4,Math.random()*8-5,70)}
+onpointerdown=e=>{if(!e.target.closest('button,select,label'))burst(e.clientX,e.clientY,8)};
+if(!calm){for(let k=0;k<22;k++)bit(Math.random()*innerWidth,Math.random()*innerHeight,Math.random()-.5,-.3-Math.random()*.6,1e9);
+(function draw(){x.clearRect(0,0,c.width,c.height);bits=bits.filter(b=>b.life-->0);for(const b of bits){b.px+=b.vx;b.py+=b.vy;if(b.life>100&&b.py<-30)b.py=c.height+30;x.font=b.s+'px serif';x.fillText(b.e,b.px,b.py)}requestAnimationFrame(draw)})()}
+show(i,1);
+</script></body></html>
